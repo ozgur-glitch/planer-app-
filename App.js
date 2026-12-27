@@ -237,7 +237,7 @@ export default function App() {
     }
   };
 
-  // EXCEL DIENSTPLAN IMPORT FUNKTION (MIT FAHRER >= 11:00 -> SD REGEL)
+  // EXCEL DIENSTPLAN IMPORT FUNKTION (MIT FAHRER >= 11:00 -> SD & GIC/START PDI -> SD REGEL)
   const handleImportExcelFile = async () => {
     try {
       const result = await DocumentPicker.getDocumentAsync({
@@ -404,7 +404,16 @@ export default function App() {
             const foundType = schichtTypen.find(t => t.l === 'FHR');
             shiftColor = foundType ? foundType.c : '#6A1B9A';
           }
-        } 
+        }
+        // 3b. GIC Zugangskontrolle / START PDI -> SD (verhindert Erkennung als PDI)
+        else if (
+          upperShift.includes('GIC ZUGANGSKONTROLLE') ||
+          upperShift.includes('START PDI')
+        ) {
+          shiftCode = 'SD';
+          const foundType = schichtTypen.find(t => t.l === 'SD');
+          shiftColor = foundType ? foundType.c : '#00838F';
+        }
         // 4. Standardschichten (SV, PDI, QS, QC, HRS etc.) direkt behalten
         else {
           const matchedStandardType = schichtTypen.find(t => upperShift.includes(t.l));
